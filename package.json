@@ -1,0 +1,13 @@
+{
+  "name": "ocs-lesson",
+  "version": "1.6.5",
+  "private": true,
+  "scripts": {
+    "prepare:panel": "python OCS-Windows/prepare.py",
+    "test": "node scripts/test.cjs",
+    "test:quick": "node scripts/test.cjs --quick"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

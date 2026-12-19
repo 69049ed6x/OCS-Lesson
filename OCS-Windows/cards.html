@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><body><script>
+if(location.search==='?extra'){
+ window.attachments=[];
+ document.body.insertAdjacentHTML('beforeend','<div class="ans-cc"><div class="nullpage"><dl><dt>                                   </dt><dd>暂无内容</dd></dl></div></div><audio id="auditionAudio" hidden></audio>');
+}else{
+const quiz=Boolean(location.search);
+window.attachments=[{jobid:quiz?'q':'v',job:true,isPassed:false}];
+if(!quiz&&top.location.search==='?recheck'){
+ top.videoCardCount=(top.videoCardCount||0)+1;
+ attachments[0].isPassed=top.videoCardCount===2&&top.endedAtSpeed===true;
+}
+const frame=document.createElement('iframe');
+frame.width=640;frame.height=420;frame.setAttribute('data',JSON.stringify({jobid:attachments[0].jobid}));
+frame.src=quiz?'/quiz.html':'/video.html';document.body.append(frame);
+}
+</script>

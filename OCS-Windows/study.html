@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Offline test</title>
+<div class="posCatalog_active" id="cur1"></div>
+<iframe id="card" src="/knowledge/cards.html" width="800" height="550"></iframe>
+<button id="prevNextFocusNext" onclick="document.querySelector('#card').src='/knowledge/cards.html?quiz'">下一节</button>
+<script>
+const pos=new URL(location.href);
+if(pos.searchParams.get('chapterId')==='1'){
+ document.getElementById('prevNextFocusNext').onclick=()=>{pos.searchParams.set('chapterId','2');location.href=pos.href;};
+}
+if(pos.searchParams.get('chapterId')==='2'||pos.search==='?submit'||pos.search==='?skip')document.getElementById('card').src='/knowledge/cards.html?quiz';
+</script>
