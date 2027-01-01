@@ -1,35 +1,57 @@
 # OCS Lesson · 学习通课程助手
 
-**v1.6.5** · Windows x64 桌面版 · 浏览器用户脚本 · 可选 DeepSeek 搜索与练习分析
+[**下载 Windows x64 便携版**](https://github.com/69049ed6x/OCS-Lesson/releases/download/v1.6.6/OCS-Lesson-1.6.6-windows-x64.zip) · [浏览器脚本](https://github.com/69049ed6x/OCS-Lesson/releases/download/v1.6.6/OCS-Lesson-1.6.6-userscript.zip) · [完整项目](https://github.com/69049ed6x/OCS-Lesson/releases/download/v1.6.6/OCS-Lesson-1.6.6-full.zip) · [校验值](https://github.com/69049ed6x/OCS-Lesson/releases/download/v1.6.6/SHA256SUMS.txt)
 
-在学习通章节里查看视频和测验、核对题目、保留作答并整理待补清单。可以只在本地检查页面，也可以自行配置 DeepSeek。两种版本选一个使用即可。
+**v1.6.6** 支持在学习通章节页面检查视频和练习、核对题目、保留已有作答及记录待补项目。本版新增 Windows 环境检查，修复连续打开多个空白拓展页时因内容加载较慢而提前停止的问题。
 
-> 本项目是独立开发的非官方工具。请遵守课程和学校的使用要求，只在允许使用辅助工具的练习中启用 AI。自动提交可能计分并消耗作答次数。建议首次使用先关闭自动提交和随机选项。
+> 项目公开，下载和克隆无需登录 GitHub。使用课程仍需自己的学习通账号。请遵守课程规定，只在允许的练习中使用 AI。自动提交可能计分或消耗次数，建议初次使用保持手动提交。
 
-## 下载与运行
+## 在新电脑上运行
 
-打开 [v1.6.5 发布页](https://github.com/69049ed6x/OCS-Lesson/releases/tag/v1.6.5) 下载以下文件。也可以直接点击绿色 **Code → Download ZIP** 下载整个项目。完整项目包和 Git 克隆都包含可运行的 Windows 版。
+**Windows 11 x64** 推荐下载便携版，右键选择「全部提取」，进入文件夹双击 **Lesson.exe**。同目录的三个 DLL 要一起保留。桌面版为本地程序，无需搭建服务器、安装数据库或配置环境变量。运行预编译版本不需要 Git、Python、Node.js 或 Visual Studio。
 
-| 下载文件 | 适用场景 | 如何打开 |
-| --- | --- | --- |
-| [OCS-Lesson-1.6.5-windows-x64.zip](https://github.com/69049ed6x/OCS-Lesson/releases/download/v1.6.5/OCS-Lesson-1.6.5-windows-x64.zip) | 只用 Windows 程序 | 完整解压，双击 `Lesson.exe` |
-| [OCS-Lesson-1.6.5-userscript.zip](https://github.com/69049ed6x/OCS-Lesson/releases/download/v1.6.5/OCS-Lesson-1.6.5-userscript.zip) | 已有用户脚本管理器 | 导入 `OCS-DeepSeek.user.js` |
-| [OCS-Lesson-1.6.5-full.zip](https://github.com/69049ed6x/OCS-Lesson/releases/download/v1.6.5/OCS-Lesson-1.6.5-full.zip) | 运行、阅读源码或二次开发 | 解压后打开 `OCS-Windows/app/Lesson.exe` |
-| [SHA256SUMS.txt](https://github.com/69049ed6x/OCS-Lesson/releases/download/v1.6.5/SHA256SUMS.txt) | 验证下载完整性 | 对比 `Get-FileHash` 输出和对应文件的 SHA-256 |
+| 检查项 | 要求及处理方法 |
+| --- | --- |
+| 操作系统 | 已测试 Windows 11 x64。未验证 ARM64、32 位、精简系统或所有 Windows 10 版本 |
+| .NET | 推荐 [.NET Framework 4.8 或 4.8.1](https://dotnet.microsoft.com/download/dotnet-framework)。仅安装 .NET 8 等现代 .NET 运行时不能替代它 |
+| 网页引擎 | 需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。常规联网安装选 Evergreen Bootstrapper，离线安装选 Evergreen Standalone Installer x64。自带的三个 DLL 用于连接运行时 |
+| 网络与本地权限 | 需要能访问学习通、学校登录及课程媒体站点，当前用户可写入 `%LOCALAPPDATA%\OCSLesson`。正常运行无需管理员权限，安装系统组件可能需要管理员权限 |
+| 可选功能 | 视频文字识别依赖 Windows OCR 语言支持。仅 AI 功能需要自己的 DeepSeek 密钥、可用余额和 `api.deepseek.com` 网络访问。直连优先使用系统 curl，缺少 curl 或使用系统代理时回退到 .NET |
 
-### Windows 桌面版
+第一次打开后在学习通官方页面扫码，进入 **我学的课 → 课程 → 章节 → 小节**，点击 **检查本页**。该操作在本机完成，不请求模型。若需要 AI，再在顶部配置 [DeepSeek 密钥](https://platform.deepseek.com/api_keys)。连接测试会发送一道自拟题，可能计费。使用 **仅分析本页** 可以查看建议和预填，不提交或切页。
 
-1. 在 64 位 Windows 上解压到可写目录，保留所有 DLL。需要 .NET Framework 4.8 系列和 [Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。已在 Windows 11 x64 上测试。程序未签名。
-2. 打开 `Lesson.exe`，在学习通官方网页扫码登录，进入 **我学的课 → 课程 → 章节 → 小节**。
-3. 点击左下角 **检查本页**，核对任务及题目数量。此操作不调用模型。
-4. 如果课程允许使用 AI，在顶部设置 [DeepSeek API Key](https://platform.deepseek.com/api_keys)，再点 **测试 DeepSeek**。测试会消耗 API 额度。
-5. 用 **仅分析本页** 查看建议。默认可以预填，不会自动提交或切换章节。用 **开始 / 继续** 按当前选项运行，随时可点 **停止**。
+### 可选的环境检查
+
+在 Windows 便携版解压目录或仓库根目录打开 PowerShell，运行以下命令。脚本支持 Windows PowerShell 5.1 和 PowerShell 7，不会修改系统设置。
+
+```powershell
+.\Check-Setup.ps1
+.\Check-Setup.ps1 -SelfTest -Network
+```
+
+第一条检查系统、框架、WebView2 注册信息及官方包四个二进制文件的 SHA-256。第二条还会运行内置模拟页，并检查两个 HTTPS 端点。网络检查不使用账号和密钥，DeepSeek 返回 HTTP 401 仅表示已连通。退出码 0 表示通过，1 表示失败，2 表示有警告。若电脑策略不允许脚本，请按[新电脑部署指南](DEPLOY-Windows.txt)手动检查。程序及脚本未签名，请核对来源和校验值。
+
+### Git 克隆与备用下载
+
+```powershell
+git clone https://github.com/69049ed6x/OCS-Lesson.git
+cd OCS-Lesson
+.\OCS-Windows\app\Lesson.exe
+```
+
+无需安装 Git 也可直接下载 [main 分支 ZIP](https://codeload.github.com/69049ed6x/OCS-Lesson/zip/refs/heads/main)。完整项目包、Git 克隆和分支 ZIP 都包含 `OCS-Windows/app/Lesson.exe`。版本固定的包见 [v1.6.6 Releases](https://github.com/69049ed6x/OCS-Lesson/releases/tag/v1.6.6)。
+
+若 Git for Windows 连接被重置，可仅对本次克隆尝试系统 TLS 组件。不要关闭证书验证。
+
+```powershell
+git -c http.sslBackend=schannel clone https://github.com/69049ed6x/OCS-Lesson.git
+```
 
 ### 浏览器脚本
 
-在支持所需 GM 接口的脚本管理器中安装 [OCS-DeepSeek.user.js](OCS-DeepSeek/OCS-DeepSeek.user.js)，确认已允许用户脚本和 DeepSeek 网络请求。打开[学习通个人空间](https://i.chaoxing.com/)，进入具体小节。脚本仅在匹配的学习页上启用。每次整页刷新后需要重新配置密钥。
+在支持 GM 存储、资源接口和跨域请求的用户脚本管理器中，导入解压后的 [OCS-DeepSeek.user.js](OCS-DeepSeek/OCS-DeepSeek.user.js)，允许脚本访问学习通和 DeepSeek。安装时需要能从 `cdn.ocsjs.com` 加载字形表。进入[学习通个人空间](https://i.chaoxing.com/)中的具体小节后使用。脚本页面整页刷新后需要重新设置密钥。请勿与桌面助手或其他同类脚本同时运行。
 
-macOS 和 Linux 可尝试浏览器版。没有原生桌面版，未实测所有浏览器组合。桌面版特有的 Windows OCR 和整页重载恢复不适用于脚本版。
+macOS 和 Linux 可尝试浏览器版。没有原生桌面版，未实测所有浏览器组合。Windows OCR 和桌面版的整页重载恢复不适用于脚本版。
 
 ## 功能与限制
 
@@ -76,7 +98,9 @@ npm test
 
 `npm test` 使用合成页面、模拟接口和独立的无头 Edge。不会登录真实课程，也不需要密钥。首次安装依赖需要联网。另附的 `live.py`、`search-check.py` 是需另行运行的付费 API 检查，不属于默认测试。
 
-在已提交的项目根目录运行 `python scripts/package.py`，将当前 Git 提交中的内容打包到 `dist/`。未提交的修改不会进入发布包。
+环境检查中的 SHA-256 对应官方发布文件，自行编译的二进制可能不同。发布新构建时，请先验证文件来源和功能，再更新 `Check-Setup.ps1` 中的校验值。
+
+在已提交的项目根目录运行 `python scripts/package.py`，将当前 Git 提交中的内容打包到 `dist/`。如工作区存在未提交的已跟踪修改，打包会停止。构建与发布时请在独立工作目录中操作。
 
 ## 来源与许可
 

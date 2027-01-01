@@ -34,7 +34,14 @@ def archive(kind, mapping):
             raise RuntimeError("ZIP verification failed")
     hashes.append(hashlib.sha256(target.read_bytes()).hexdigest() + "  " + target.name)
     print(target.name, len(mapping), "files")
-archive("windows-x64", {Path(n).name:n for n in names if n.startswith("OCS-Windows/app/")})
+desktop = {Path(n).name:n for n in names if n.startswith("OCS-Windows/app/")}
+desktop.update({n:n for n in ("Check-Setup.ps1", "DEPLOY-Windows.txt")})
+for filename, source in desktop.items():
+    if filename.endswith((".exe", ".dll")):
+        digest = hashlib.sha256(files[source]).hexdigest().upper()
+        if f"'{filename}' = '{digest}'" not in files["Check-Setup.ps1"].decode("utf-8"):
+            raise SystemExit(f"Update Check-Setup.ps1 after verifying the new {filename}.")
+archive("windows-x64", desktop)
 archive("userscript", {n:"OCS-DeepSeek/"+n for n in ["README.md","LICENSE","OCS-DeepSeek.user.js","font_ref_cx.bin"]})
 archive("full", {prefix+"/"+n:n for n in names})
 (dist/"SHA256SUMS.txt").write_text("\n".join(hashes)+"\n", encoding="ascii", newline="\n")

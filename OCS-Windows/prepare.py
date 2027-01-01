@@ -52,7 +52,7 @@ function request(q,g,query){
   });
 }""")
 sub("'<div class=\"row\"><button id=\"key\"", "'<div id=\"status\"", """'<div class="row"><button id="check">测试 DeepSeek</button><button id="forget">清空本页答案</button></div>'+""")
-src=src.replace('脚本 1.6.5 已加载。可先检查本页，无需密钥。','1.6.5 已就绪。已支持 DeepSeek 联网搜索。')
+src=src.replace('脚本 1.6.6 已加载。可先检查本页，无需密钥。','1.6.6 已就绪。已支持 DeepSeek 联网搜索。')
 src=src.replace('/* desktop navigation log */',"""try{
     window.chrome.webview.postMessage({session:nonce,action:'route',stage});
   }catch{}""")

@@ -16,6 +16,7 @@ const cases=[
  ['noQuiz',['v','e'],'N N'],
  ['common',['v','q','e'],'T1 N N'],
  ['twoExtras',['v','q','e','e'],'T1 N N N'],
+ ['slowExtra',['q','e','e'],'N N N'],
  ['manyExtras',['q','e','e','e','e'],'N N N N N'],
  ['hidden',['v','hidden','q'],'T2 N'],
  ['extraBeforeQuiz',['v','e','q'],'T1 T2 N'],
@@ -88,7 +89,9 @@ async function run(b,[name,list,expected,result='arrive']){
        }
        at=index;tabs.forEach((tab,i)=>tab.classList.toggle('active',i===index));
        next.hidden=false;
-       window.card.src='/knowledge/cards?i='+index;
+       if(name==='slowExtra'&&index===2){
+         setTimeout(()=>{window.card.src='/knowledge/cards?i='+index},1600);
+       }else window.card.src='/knowledge/cards?i='+index;
      }
      tabs.forEach((tab,i)=>tab.addEventListener('click',()=>{events.push('T'+i);open(i)}));
      next.onclick=()=>{

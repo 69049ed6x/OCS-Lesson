@@ -1,0 +1,44 @@
+﻿OCS Lesson 1.6.6｜新电脑部署指南
+
+一、谁适合用哪个包
+
+Windows 11 x64 推荐 windows-x64.zip，包含程序、环境检查和本指南。
+完整源码包、Git 克隆和 Code → Download ZIP 的程序在 OCS-Windows\app\Lesson.exe。
+macOS、Linux 可尝试浏览器用户脚本。未提供这些平台的原生客户端，未实测所有系统。
+Windows ARM64、32 位 Windows、Windows Server 及精简系统未验证。
+
+二、运行现成程序
+
+1. 从仓库 Releases 下载，右键选择“全部提取”。目录应保留 Lesson.exe、三个 DLL、许可和说明文件。不要在压缩包预览里启动，不要只复制 EXE。
+2. 普通用户可把目录放在“下载”或“文档”下。在日常 Windows 账号下运行即可，无需安装 Git、Python、Node.js、npm、Visual Studio 或数据库。程序未签名。如果遇到安全策略拦截，请核对来源与校验值并咨询管理员，无需关闭系统防护。
+3. 双击 Lesson.exe，看到学习通登录页后扫码登录。打开课程的某个小节，点击“检查本页”查看识别结果。该按钮不请求模型，也不提交答案。
+4. 使用 AI 时才需要自己在顶部配置 DeepSeek API Key。密钥退出后清除。测试密钥会发送自拟题并可能计费。每台电脑自己登录和配置，不要复制他人的缓存或密钥。请遵守课程规定，先关闭自动提交和随机选项。
+
+三、运行条件
+
+• Windows 11 x64、.NET Framework 4.8 或 4.8.1、Microsoft Edge WebView2 Evergreen Runtime x64。三个 DLL 已随包提供，WebView2 Runtime 由系统或微软安装包提供。
+• 微软官方下载 .NET Framework
+  https://dotnet.microsoft.com/download/dotnet-framework
+• 微软官方下载 WebView2。能联网时选 Evergreen Bootstrapper，离线安装选 Evergreen Standalone Installer x64。安装或修复系统组件可能需要管理员权限。
+  https://developer.microsoft.com/microsoft-edge/webview2/
+• 普通课程要能通过 HTTPS 访问 i.chaoxing.com、学校登录站点及相应的课程与媒体域名。DeepSeek 功能还需访问 api.deepseek.com，并有可用的密钥和余额。Windows 自带的 curl.exe 可以改善直连体验，系统代理和缺少 curl 时程序使用 .NET 客户端。
+• Windows 中文 OCR 是可选的。没有相应识别语言时，视频文字辅助可能不可用，仍可检查常规文本题。若视频无法播放，请检查系统媒体功能、音频设备及学校的播放要求。
+• 当前账号要能写入 %LOCALAPPDATA%\OCSLesson。此处保存独立 WebView 登录状态、最近诊断及待补记录。共用电脑请退出账号。删除程序目录不会删除这些本地数据。
+
+四、可选环境检查
+
+新电脑包中，在 Lesson.exe 的目录打开 PowerShell。Git 克隆或下载 main 分支源码时，请在仓库根目录打开 PowerShell。
+
+  .\Check-Setup.ps1
+  .\Check-Setup.ps1 -SelfTest
+  .\Check-Setup.ps1 -SelfTest -Network
+
+默认只读检查 Windows 架构、.NET、WebView2 注册信息及 1.6.6 原版程序的四个文件校验值。自行重新编译的 EXE 校验值会不同。-SelfTest 仅在文件校验成功时启动独立测试页，使用内置视频与模拟题，写入本地测试目录，不登录、不提交真实测验。-Network 用无凭据请求检查学习通与 DeepSeek 的 HTTPS 可达性。DeepSeek 对无密钥请求返回 401 可证明连接可达，不能证明密钥有效。
+退出码 0 代表通过，1 代表检测失败，2 代表有待核对的警告。若 PowerShell 环境不允许脚本，按第三节手动检查即可。无需放宽系统策略。
+
+五、其他电脑无法打开时
+
+• 缺少 Microsoft.Web.WebView2.Core.dll、Microsoft.Web.WebView2.WinForms.dll 或 WebView2Loader.dll，请重新完整解压，无需单独寻找 DLL 下载。
+• 能启动但网页为空，请用同一网络确认能打开学习通，检查 WebView2、网络代理和系统时间。
+• 课程正常但 AI 不可用时，检查密钥、余额、限流、网络及 last-network.json。不要将含账号、题目或密钥的截图和日志发到公开仓库。
+• 升级前关掉旧窗口，整包解压到新目录，避免混用 DLL。移除时先退出学习通，关闭程序后可删除解压目录。请先备份需要保留的待补记录，再决定是否清除本地数据。

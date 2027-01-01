@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OCS 学习通 · DeepSeek 核对版
 // @namespace    local.ocs.deepseek.review
-// @version      1.6.5
+// @version      1.6.6
 // @description  超星视频与章节练习。确认测验完成后自动继续，可选自动提交。
 // @match        https://*.chaoxing.com/mycourse/studentstudy*
 // @match        https://*.chaoxing.com/mooc-ans/mycourse/studentstudy*
@@ -198,7 +198,7 @@ view.innerHTML='<style>:host{all:initial}section{box-sizing:border-box;width:328
 '<section><header>OCS · DeepSeek 核对版<button id="min">收起</button></header><main>'+
 '<div class="row"><button id="key">设置密钥</button><button id="check">测试连接</button><button id="forget">清除</button></div>'+
 '<div id="editor" hidden><input style="box-sizing:border-box;width:100%;margin:8px 0;padding:6px" type="password" id="secret" placeholder="本页临时密钥，刷新即清除" autocomplete="off"><button id="apply">本页使用</button> <button id="cancel">取消</button></div>'+
-'<div id="status" role="status">脚本 1.6.5 已加载。可先检查本页，无需密钥。</div>'+
+'<div id="status" role="status">脚本 1.6.6 已加载。可先检查本页，无需密钥。</div>'+
 '<div id="ai" style="font-size:13px;margin:7px 0;color:#99501a">DeepSeek 未配置 · 视频可单独播放</div>'+
 '<div class="row"><button id="inspect" title="只读取本页，不调用模型">检查本页</button><button id="solve" title="只分析和预填当前页，不会提交或切章">仅分析本页</button></div>'+
 '<div class="row"><span>播放速度</span><select id="speed"><option>1</option><option>1.5</option><option selected>2</option></select></div>'+
@@ -1638,7 +1638,7 @@ function emptyResource(){
     for(let node=f;node;node=node.ownerDocument.defaultView.frameElement)if(!visiblePart(node))return false;
     return true;
   }).map(f=>f.contentDocument)];
-  let empty=null;
+  let empty=null,emptyMarker=null;
   for(const d of docs){
     if(!d?.body||d.readyState!=='complete')continue;
     if(hasResourceTask(d))return null;
@@ -1648,11 +1648,11 @@ function emptyResource(){
     const marker=[...d.querySelectorAll('.nullpage dd,dd,p,span,div,h2,h3,strong,em,li,section,main,body')].find(el=>
       !el.closest('#prev_tab,.posCatalog_select,.TiMu,[role=dialog],#workpop,aside')&&
       (el.matches('.nullpage dd')||el.textContent.length<32)&&/^暂无(?:任何)?内容[！!。]?$/.test(text(el).replace(/\s+/g,''))&&visiblePart(el));
-    if(marker)empty=d;
+    if(marker){empty=d;emptyMarker=marker;}
   }
   if(!empty||(!followingTabs(tabs,index).length&&!chapterButton()))return null;
   if(!resource&&index>=0&&empty===document&&frames(document).some(f=>visiblePart(f)&&f.contentDocument?.readyState!=='complete'))return null;
-  return {doc:empty,card:empty.defaultView.frameElement,tasks:[],extra:true,empty:true};
+  return {doc:empty,card:empty.defaultView.frameElement,tasks:[],extra:true,empty:true,emptyMarker};
 }
 function optionalCard(){
   const empty=emptyResource();
@@ -1709,14 +1709,19 @@ async function waitForDestination(from,stable,origin,g,quiz,navigation){
     // A changed highlight alone is not a new task. The replacement document must settle too.
     const replaced=next.doc!==from.doc&&!!origin.section&&!!section&&origin.section!==section;
     if(next.extra&&origin.section&&section&&section!==origin.section){candidate=null;continue;}
-    const different=sig!==stable||replaced||next.extra&&from.extra&&!samePlace;
+    // The highlighted tab can update long before its iframe navigates. Two empty
+    // modules share a signature. Require a new document or a replaced empty
+    // marker before treating a different highlight as a new optional page.
+    const newResource=next.extra&&from.extra&&!samePlace&&
+      (next.doc!==from.doc||next.emptyMarker&&next.emptyMarker!==from.emptyMarker);
+    const different=sig!==stable||replaced||newResource;
     if(different){
-      if(candidate?.doc===next.doc&&candidate.sig===sig&&candidate.section===section&&candidate.tab===tab){
+      if(candidate?.doc===next.doc&&candidate.marker===next.emptyMarker&&candidate.sig===sig&&candidate.section===section&&candidate.tab===tab){
         routeLog(next.empty?'empty_resource':next.extra?'extra':next.tasks.some(t=>t.video)?'video_ready':'quiz_ready');
         navigation('changed');
         return true;
       }
-      candidate={doc:next.doc,sig,section,tab};previous=null;continue;
+      candidate={doc:next.doc,marker:next.emptyMarker,sig,section,tab};previous=null;continue;
     }
     candidate=null;
     if(!quiz||!samePlace||next.doc===from.doc||!next.tasks.every(t=>t.done())||routeBlocked(quiz)){

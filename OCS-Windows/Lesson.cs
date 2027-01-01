@@ -13,8 +13,8 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.6.5.0")]
-[assembly: AssemblyFileVersion("1.6.5.0")]
+[assembly: AssemblyVersion("1.6.6.0")]
+[assembly: AssemblyFileVersion("1.6.6.0")]
 
 sealed class Lesson : Form {
     const string Home="https://i.chaoxing.com/";
@@ -101,7 +101,7 @@ sealed class Lesson : Form {
         Directory.CreateDirectory(parent);
         profile=Path.Combine(parent,test?"TestProfile":"WebProfile");
         log=Path.Combine(parent,test?mode.Substring(2)+".txt":"status.txt");
-        Text="学习通课程助手  ·  本地独立版 1.6.5"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="学习通课程助手  ·  本地独立版 1.6.6"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         AutoScaleMode=AutoScaleMode.Dpi; Font=new Font("Microsoft YaHei UI",9.5f);
         StartPosition=FormStartPosition.CenterScreen;Width=1360;Height=900;MinimumSize=new Size(840,550);
         if(!test)WindowState=FormWindowState.Maximized;
@@ -218,7 +218,7 @@ sealed class Lesson : Form {
             string result=await web.ExecuteScriptAsync(code);
             if(session!=id)return;
             bool ok=result=="\"ready\"";
-            state.Text=ok?"已加载课程助手 1.6.5。左下角点「自动提交并继续」可在答齐后提交并切章。":"助手加载失败，请刷新章节。";
+            state.Text=ok?"已加载课程助手 1.6.6。左下角点「自动提交并继续」可在答齐后提交并切章。":"助手加载失败，请刷新章节。";
             if(!ok){Finish("panel initialization error",false);return;}
             if(test){
                 bool sentLock=false;
@@ -283,14 +283,14 @@ sealed class Lesson : Form {
         if(!Regex.IsMatch(m.phase??"",@"\A(reading|advice|stopped|prefill|finished|waiting|countdown|submitted|confirmed|skipped)\z"))return;
         if(m.reason!=null&&!Regex.IsMatch(m.reason,@"\A(unsupported|credentials|limit|service|random_off|controls|changed|editing|uncertain|missing|count_mismatch|fill_off|auto_off|button_missing|dialog_open|manual_submit|already_sent|ready|waiting_ack|waiting_confirm|confirm_clicked|confirm_blocked|no_ack|ack|popup_closed)\z"))return;
         if(m.navigation!=null&&!Regex.IsMatch(m.navigation,@"\A(off|waiting|blocked|end|requested|changed|timeout)\z"))return;
-        var summary=new {time=DateTime.Now.ToString("s"),version="1.6.5",m.phase,m.reason,m.total,m.readable,m.existing,m.suggestions,m.filled,m.requests,
+        var summary=new {time=DateTime.Now.ToString("s"),version="1.6.6",m.phase,m.reason,m.total,m.readable,m.existing,m.suggestions,m.filled,m.requests,
             m.failed,m.searchFailed,m.missing,m.uncertain,m.unsupported,m.randomized,m.randomFill,m.retried,m.reviewed,m.supplemented,m.recovered,m.finalReview,m.invalid,m.autoSubmit,m.fill,m.advance,m.buttonFound,m.confirmClicked,m.navigation,m.webSearch,m.searches};
         try{File.WriteAllText(Path.Combine(Path.GetDirectoryName(log),test?"submit-test.json":"last-quiz.json"),json.Serialize(summary),Encoding.UTF8);}
         catch(IOException){}catch(UnauthorizedAccessException){}
     }
     void RecordRoute(string stage){
         if((test&&mode!="--submit-test")||!Regex.IsMatch(stage??"",@"\A(starting|play_blocked|playing|tab_requested|next_requested|catalog_requested|extra|empty_resource|video_ready|quiz_ready|same_quiz|retry_next|timeout|dialog|blocked|unknown)\z"))return;
-        var record=new {time=DateTime.Now.ToString("s"),version="1.6.5",stage};
+        var record=new {time=DateTime.Now.ToString("s"),version="1.6.6",stage};
         try{File.WriteAllText(Path.Combine(Path.GetDirectoryName(log),test?"submit-route-test.json":"last-navigation.json"),json.Serialize(record),Encoding.UTF8);}
         catch(IOException){}catch(UnauthorizedAccessException){}
     }
@@ -303,7 +303,7 @@ sealed class Lesson : Form {
         if(search)lastSearch=info;else lastAnswer=info;
         try{
             string path=Path.Combine(Path.GetDirectoryName(log),ApiTest?mode.Substring(2)+".json":"last-network.json");
-            File.WriteAllText(path,json.Serialize(new {version="1.6.5",search=lastSearch,answer=lastAnswer}),Encoding.UTF8);
+            File.WriteAllText(path,json.Serialize(new {version="1.6.6",search=lastSearch,answer=lastAnswer}),Encoding.UTF8);
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
     void Reply(Input msg,int status,string response,double retryAfterMs=0,string failure=""){
